@@ -85,7 +85,9 @@ const Wire: React.FC<{ color: WireColor; onClick: () => void; cut: boolean }> = 
 
 const WiresModuleComponent: React.FC<{ module: WiresModule; onSolve: () => void; onStrike: () => void; serial: string; }> = ({ module, onSolve, onStrike, serial }) => {
     const [cutWires, setCutWires] = useState<boolean[]>(Array(module.wires.length).fill(false));
-    const isOddSerial = parseInt(serial.slice(-1), 10) % 2 !== 0;
+    // Handbuch: letzte ZIFFER der Seriennummer (die Nummer endet auf Buchstaben)
+    const serialDigits = serial.match(/\d/g);
+    const isOddSerial = serialDigits !== null && parseInt(serialDigits[serialDigits.length - 1], 10) % 2 !== 0;
 
 
     const getCorrectWireToCut = () => {
