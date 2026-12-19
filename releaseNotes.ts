@@ -22,7 +22,8 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         "Die App sieht jetzt auch offline richtig aus, wenn sie vorher einmal geöffnet wurde."
     ],
     adjustments: [
-        "Der Set-Shop wurde entfernt, weil es ihn nicht mehr gibt."
+        "Der Set-Shop wurde entfernt, weil es ihn nicht mehr gibt.",
+        "Neue Versionen der App werden jetzt schneller angezeigt. Beim ersten Öffnen nach diesem Update kann noch einmal die alte Version erscheinen."
     ]
   },
     {

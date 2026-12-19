@@ -14,12 +14,30 @@ import { useSettings } from './components/SettingsContext';
 import { useNotification } from './components/Notification';
 import SafariWarningBanner from './components/SafariWarningBanner';
 
+// Vite setzt import.meta.env.DEV (Entwicklungsserver = true, Build = false); ohne vite/client-Typen per Cast gelesen.
+const IS_DEV = (import.meta as unknown as { env: { DEV: boolean } }).env.DEV;
+
 // This component handles the Service Worker registration based on consent.
 const ServiceWorkerRegistrar: React.FC = () => {
     const { consentGiven } = usePrivacyConsent();
 
+    // Im Entwicklungsserver soll kein Service Worker alte Dateien zeigen: vorhandene abmelden, Caches löschen.
     useEffect(() => {
-        if (consentGiven && 'serviceWorker' in navigator) {
+        if (!IS_DEV || !('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.getRegistrations().then(registrations => {
+            registrations
+                .filter(registration => new URL(registration.scope).pathname === '/Party-Games/')
+                .forEach(registration => registration.unregister());
+        }).catch(() => {});
+        if ('caches' in window) {
+            caches.keys().then(names => {
+                names.filter(name => name.startsWith('party-game-cache-')).forEach(name => caches.delete(name));
+            }).catch(() => {});
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!IS_DEV && consentGiven && 'serviceWorker' in navigator) {
             const registerServiceWorker = () => {
                 const swUrl = `/Party-Games/sw.js`;
                 navigator.serviceWorker.register(swUrl).then(registration => {
