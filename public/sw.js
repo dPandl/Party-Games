@@ -1,4 +1,4 @@
-const CACHE_NAME = 'party-game-cache-v17'; // Aggressives Cache-Busting
+const CACHE_NAME = 'party-game-cache-v18'; // Aggressives Cache-Busting
 
 // Kern-Dateien, die für die Offline-Funktionalität der App zwischengespeichert werden MÜSSEN.
 const APP_SHELL_URLS = [
@@ -10,6 +10,7 @@ const APP_SHELL_URLS = [
   '/Party-Games/icons/icon-maskable.svg',
   '/Party-Games/audio/bomb_squad_music.ogg',
   '/Party-Games/fonts/Nunito-VariableFont.woff2',
+  '/Party-Games/vendor/tailwindcss-3.4.17.js', // Tailwind lokal statt vom CDN, sonst fehlt das Design offline
 ];
 
 // Installieren: App Shell zwischenspeichern und sofort aktivieren.

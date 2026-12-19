@@ -12,7 +12,8 @@
     <!-- Verwendet das aktualisierte Tag für die mobile Web-App-Fähigkeit -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Play (Version 3.4.17, MIT-Lizenz: vendor/tailwindcss-LICENSE.txt) lokal eingebunden, damit die App offline vollständig aussieht -->
+    <script src="%BASE_URL%vendor/tailwindcss-3.4.17.js"></script>
     <style>
       @font-face {
         font-family: 'Nunito';
@@ -283,7 +284,6 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
 </head>
   <body class="bg-gray-900 text-white antialiased">
     <div id="root"></div>
