@@ -51,6 +51,20 @@ const FlaschendrehenSpinScreen: React.FC<FlaschendrehenSpinScreenProps> = ({ pla
   const { addNotification } = useNotification();
   
   const bottleRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState({ w: 320, h: 420 });
+
+  // Misst den freien Platz für die Bühne
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(entries => {
+      const { width, height } = entries[0].contentRect;
+      setStage({ w: Math.max(200, Math.floor(Math.min(width, 520))), h: Math.max(200, Math.floor(Math.min(height, 640))) });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const allTruths = useMemo(() => taskData.flatMap(set => set.wahrheit), [taskData]);
   const allDares = useMemo(() => taskData.flatMap(set => set.pflicht), [taskData]);
@@ -122,33 +136,94 @@ const FlaschendrehenSpinScreen: React.FC<FlaschendrehenSpinScreenProps> = ({ pla
     setIsModalOpen(false);
   };
 
-  return (
-    <div className="flex flex-col items-center justify-center h-full bg-gray-900 p-4 text-center overflow-hidden">
-        <h1 className="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-br from-yellow-400 to-orange-500 mb-4">Flaschendrehen</h1>
-        
-        <div className="relative w-80 h-80 sm:w-96 sm:h-96 flex items-center justify-center my-8">
-            {players.map((player, index) => {
-                const angle = (index / players.length) * 2 * Math.PI - Math.PI / 2;
-                const radius = 150; // Radius in pixels for sm screens
-                const x = Math.cos(angle) * radius;
-                const y = Math.sin(angle) * radius;
-                return (
-                    <div key={index} className="absolute" style={{ transform: `translate(${x}px, ${y}px)` }}>
-                       <span className={`px-4 py-2 rounded-full font-bold text-lg transition-all duration-300 ${selectedPlayer === player ? 'bg-orange-500 text-white shadow-lg' : 'bg-gray-700 text-gray-200'}`}>{player}</span>
-                    </div>
-                );
-            })}
+  // Die Bühne (Namenschips + Flasche) füllt den freien Platz zwischen Titel und Buttons. Die Chips werden so
+  // angeordnet, dass sie sich weder untereinander noch mit der Flasche überlappen und im Bereich bleiben.
+  const CHIP_H = 22;
+  const CHIP_STEP = CHIP_H + 3; // Abstand zwischen äußerem und innerem Ring
+  const BOTTLE_R = 82; // Platz, den die (gedrehte) Flasche vom Mittelpunkt aus braucht
+  const BOTTLE_SCALE = 0.85;
 
-            <div 
-                ref={bottleRef}
-                style={{ transform: `rotate(${rotation}deg)` }} 
-                className="absolute transition-transform duration-[5000ms] ease-out-quint"
-            >
-                <BottleIcon />
+  // Jeder Chip sitzt auf dem Strahl vom Flaschenmittelpunkt zu seinem Winkel (so zeigt die Flasche exakt auf ihn),
+  // ganz außen am Rand. Würde er einen früheren Chip berühren, rückt er nach innen. Es wird die größte Chipbreite
+  // gewählt, bei der alles passt (lange Namen werden sonst mit "…" gekürzt).
+  const { chipCenters, chipMaxWidth } = useMemo(() => {
+    const n = players.length;
+    const tryLayout = (width: number, maxLevel: number) => {
+      const placed: { l: number; t: number; r: number; b: number }[] = [];
+      const centers: { x: number; y: number }[] = [];
+      for (let index = 0; index < n; index++) {
+        const angle = (index / n) * 2 * Math.PI - Math.PI / 2;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        let found: { x: number; y: number } | null = null;
+        for (let level = 0; level <= maxLevel; level++) {
+          const off = level * CHIP_STEP;
+          const ax = stage.w / 2 - width / 2 - off;
+          const ay = stage.h / 2 - CHIP_H / 2 - off;
+          if (ax <= 0 || ay <= 0) break;
+          const r = Math.min(Math.abs(cos) > 1e-9 ? ax / Math.abs(cos) : Infinity, Math.abs(sin) > 1e-9 ? ay / Math.abs(sin) : Infinity);
+          const x = stage.w / 2 + r * cos;
+          const y = stage.h / 2 + r * sin;
+          const box = { l: x - width / 2, t: y - CHIP_H / 2, r: x + width / 2, b: y + CHIP_H / 2 };
+          const m = 3;
+          if (!placed.some(o => box.l < o.r + m && box.r > o.l - m && box.t < o.b + m && box.b > o.t - m)) {
+            const dx = Math.max(box.l - stage.w / 2, 0, stage.w / 2 - box.r);
+            const dy = Math.max(box.t - stage.h / 2, 0, stage.h / 2 - box.b);
+            if (Math.hypot(dx, dy) >= BOTTLE_R) { placed.push(box); found = { x, y }; }
+            break;
+          }
+        }
+        if (!found) return null;
+        centers.push(found);
+      }
+      return centers;
+    };
+    for (let width = 120; width >= 56; width -= 4) {
+      const centers = tryLayout(width, 2);
+      if (centers) return { chipCenters: centers, chipMaxWidth: width };
+    }
+    // Notfall (winziger Bildschirm): kleinste Breite, Position auf dem äußeren Ring
+    const fallback = players.map((_, index) => {
+      const angle = (index / n) * 2 * Math.PI - Math.PI / 2;
+      return { x: stage.w / 2 + (stage.w / 2 - 28) * Math.cos(angle), y: stage.h / 2 + (stage.h / 2 - CHIP_H / 2) * Math.sin(angle) };
+    });
+    return { chipCenters: fallback, chipMaxWidth: 56 };
+  }, [players.length, stage.w, stage.h]);
+
+  return (
+    <div className="flex flex-col items-center h-full bg-gray-900 p-4 text-center overflow-hidden">
+        <h1 className="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-br from-yellow-400 to-orange-500 mb-2 shrink-0">Flaschendrehen</h1>
+        
+        <div ref={stageRef} className="flex-1 min-h-0 w-full flex items-center justify-center">
+          <div className="relative" style={{ width: stage.w, height: stage.h }} data-testid="bottle-stage">
+            <div className="absolute" style={{ left: 0, top: 0, width: stage.w, height: stage.h }}>
+              {players.map((player, index) => (
+                  <div
+                    key={index}
+                    data-testid="player-chip"
+                    className="absolute"
+                    style={{ left: chipCenters[index].x, top: chipCenters[index].y, transform: 'translate(-50%, -50%)' }}
+                  >
+                     <span
+                       className={`block rounded-full font-bold transition-colors duration-300 ${selectedPlayer === player ? 'bg-orange-500 text-white shadow-lg' : 'bg-gray-700 text-gray-200'}`}
+                       style={{ height: CHIP_H, lineHeight: `${CHIP_H}px`, padding: '0 8px', fontSize: 12, maxWidth: chipMaxWidth, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                     >{player}</span>
+                  </div>
+              ))}
+
+              <div
+                  ref={bottleRef}
+                  data-testid="bottle"
+                  style={{ left: stage.w / 2, top: stage.h / 2, width: 60, height: 180, transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${BOTTLE_SCALE})` }}
+                  className="absolute transition-transform duration-[5000ms] ease-out-quint"
+              >
+                  <BottleIcon />
+              </div>
             </div>
+          </div>
         </div>
 
-        <div className="flex space-x-4 mt-4">
+        <div className="flex space-x-4 mt-2 shrink-0">
              <button
                 onClick={handleSpin}
                 disabled={isSpinning || isModalOpen}
