@@ -7,6 +7,21 @@ export interface ReleaseNote {
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: "1.0.3",
+    optionalTitle: "Fehlerbehebungen",
+    whatsNew: [
+        "Werwölfe: Stirbt der Jäger, darf er jetzt einen Spieler seiner Wahl mit in den Tod nehmen."
+    ],
+    bugFixes: [
+        "Werwölfe: Das Opfer der Werwölfe stirbt jetzt auch dann, wenn es keine Hexe (mehr) gibt oder ihre Tränke aufgebraucht sind.",
+        "Bombenkommando: Die Drähte richten sich jetzt richtig nach der letzten Ziffer der Seriennummer.",
+        "Bombenkommando: Auf Touchgeräten gibt ein falscher Tipp auf den Knopf nur noch einen Fehler statt zwei.",
+        "Flaschendrehen: Namen, Titel und Knöpfe überlappen sich nicht mehr, auch nicht bei vielen Spielern oder langen Namen.",
+        "Die App sieht jetzt auch offline richtig aus, wenn sie vorher einmal geöffnet wurde."
+    ],
+    adjustments: []
+  },
     {
     version: "1.0.2",
     optionalTitle: "Konflikt-Update",
