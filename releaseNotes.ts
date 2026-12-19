@@ -10,10 +10,10 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: "1.0.3",
     optionalTitle: "Fehlerbehebungen",
-    whatsNew: [
-        "Werwölfe: Stirbt der Jäger, darf er jetzt einen Spieler seiner Wahl mit in den Tod nehmen."
-    ],
+    whatsNew: [],
     bugFixes: [
+        "Werwölfe: Stirbt der Jäger, nimmt er jetzt wie vorgesehen einen Spieler seiner Wahl mit in den Tod.",
+        "Beim Ziehen der Karten am PC werden keine Wörter mehr markiert.",
         "Werwölfe: Sind am Ende alle Spieler tot, endet das Spiel jetzt mit \"Niemand hat überlebt!\" statt gar nicht.",
         "Werwölfe: Das Opfer der Werwölfe stirbt jetzt auch dann, wenn es keine Hexe (mehr) gibt oder ihre Tränke aufgebraucht sind.",
         "Bombenkommando: Die Drähte richten sich jetzt richtig nach der letzten Ziffer der Seriennummer.",
@@ -21,7 +21,9 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         "Flaschendrehen: Namen, Titel und Knöpfe überlappen sich nicht mehr, auch nicht bei vielen Spielern oder langen Namen.",
         "Die App sieht jetzt auch offline richtig aus, wenn sie vorher einmal geöffnet wurde."
     ],
-    adjustments: []
+    adjustments: [
+        "Der Set-Shop wurde entfernt, weil es ihn nicht mehr gibt."
+    ]
   },
     {
     version: "1.0.2",

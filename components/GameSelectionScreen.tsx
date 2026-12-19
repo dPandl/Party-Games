@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { IoMdSettings } from "react-icons/io";
-import { FaShop } from "react-icons/fa6";
 import { GAMES } from '../games/games';
 import { Game, AnimationState } from '../types';
 import { useNotification } from './Notification';
@@ -361,14 +360,6 @@ const GameSelectionScreen: React.FC<GameSelectionScreenProps> = ({ onSelectGame,
                 <IoMdSettings className="h-8 w-8" />
             </button>
             
-            {consentGiven ? (
-              <a href="https://party-games-store.by-dp.de/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center w-14 h-14 bg-gray-600/80 text-white rounded-full hover:bg-gray-500 transition-colors transform hover:scale-110" title="Set Shop">
-                  <FaShop className="h-7 w-7" />
-              </a>
-            ) : (
-                <div className="w-14 h-14" />
-            )}
-
             {consentGiven ? (
                 <button onClick={handleExportAllSets} className="flex items-center justify-center w-12 h-12 bg-green-600/80 text-white rounded-full hover:bg-green-500 transition-colors" title="Alle Sets exportieren">
                     <ExportIcon />

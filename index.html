@@ -32,6 +32,20 @@
         font-family: 'Nunito', sans-serif;
         overscroll-behavior: none;
       }
+      /* Nichts auf der Seite soll sich markieren lassen (auch nicht beim Ziehen der Karten) */
+      body, body * {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      input, textarea, [contenteditable], [contenteditable] * {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      /* Kein Ghost-Image beim Ziehen von Links und Bildern */
+      a, img {
+        -webkit-user-drag: none;
+        user-drag: none;
+      }
       .tap-highlight-transparent {
         -webkit-tap-highlight-color: transparent;
       }

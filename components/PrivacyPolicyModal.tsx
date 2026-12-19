@@ -70,7 +70,7 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
             <p>Alle auf unserer Website verwendeten Schriften und anderen Dateien werden direkt von unserem GitHub Pages Server geladen. Es findet <strong>kein Nachladen von externen Servern</strong> (z.B. Google Fonts) statt, wodurch keine Datenübertragung an Dritte durch die Einbindung von Schriften oder Dateien ausgelöst wird.</p>
 
             <h3 className="text-xl font-bold text-teal-300 pt-2"><strong>7. Links zu externen Websites</strong></h3>
-            <p>Unsere Website enthält Links zu externen Websites Dritter, wie z.B. zu "https://party-games-store.by-dp.de". Für die Inhalte und Datenschutzpraktiken dieser externen Websites sind ausschließlich deren Betreiber verantwortlich. Diese Datenschutzerklärung gilt nicht für Websites Dritter. Wir bitten Sie, sich bei Besuch externer Websites über deren jeweilige Datenschutzerklärungen zu informieren.</p>
+            <p>Unsere Website enthält Links zu externen Websites Dritter. Für die Inhalte und Datenschutzpraktiken dieser externen Websites sind ausschließlich deren Betreiber verantwortlich. Diese Datenschutzerklärung gilt nicht für Websites Dritter. Wir bitten Sie, sich bei Besuch externer Websites über deren jeweilige Datenschutzerklärungen zu informieren.</p>
 
             <h3 className="text-xl font-bold text-teal-300 pt-2"><strong>8. Ihre Rechte als betroffene Person</strong></h3>
             <p>Nach der DSGVO stehen Ihnen bezüglich Ihrer personenbezogenen Daten die folgenden Rechte zu:</p>
