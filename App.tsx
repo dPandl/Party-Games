@@ -12,6 +12,7 @@ import { RELEASE_NOTES, CURRENT_VERSION } from './releaseNotes';
 import SettingsModal from './components/SettingsModal';
 import { useSettings } from './components/SettingsContext';
 import { useNotification } from './components/Notification';
+import SafariWarningBanner from './components/SafariWarningBanner';
 
 // This component handles the Service Worker registration based on consent.
 const ServiceWorkerRegistrar: React.FC = () => {
@@ -51,6 +52,9 @@ const App: React.FC = () => {
     const { consentGiven } = usePrivacyConsent();
     const { addNotification } = useNotification();
 
+    // Safari Warning state
+    const [showSafariWarning, setShowSafariWarning] = useState(false);
+
     // Settings context
     const { isHighContrast } = useSettings();
 
@@ -80,6 +84,21 @@ const App: React.FC = () => {
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
     const releaseNotesShownThisSession = useRef(false);
     const prevConsentGivenRef = useRef(consentGiven); // Ref to track previous consent state
+
+    // Safari warning logic
+    useEffect(() => {
+        // Detects Safari on desktop and iOS, but excludes Chrome (crios) and Firefox (fxios) on iOS.
+        const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+        
+        if (isSafari) {
+            setShowSafariWarning(true);
+        }
+    }, []);
+
+    const handleDismissSafariWarning = () => {
+        // The warning is only dismissed for the current view. It will reappear on reload.
+        setShowSafariWarning(false);
+    };
     
     // Splash screen and cookie banner timer
     useEffect(() => {
@@ -110,11 +129,11 @@ const App: React.FC = () => {
             // We must have consent to check localStorage
             if (consentGiven) {
                 try {
-                    const lastSeenVersion = localStorage.getItem('lastSeenVersion');
+                    const lastSeenVersion = localStorage.getItem('partygames_lastSeenVersion');
                     if (lastSeenVersion !== CURRENT_VERSION) {
                         setIsReleaseNotesModalOpen(true);
                         releaseNotesShownThisSession.current = true;
-                        localStorage.setItem('lastSeenVersion', CURRENT_VERSION);
+                        localStorage.setItem('partygames_lastSeenVersion', CURRENT_VERSION);
                     }
                 } catch (e) {
                     console.error("Could not access localStorage for release notes:", e);
@@ -300,6 +319,7 @@ const App: React.FC = () => {
 
     return (
         <div className="relative w-screen h-screen overflow-hidden bg-gray-900 perspective">
+            {showSafariWarning && <SafariWarningBanner onDismiss={handleDismissSafariWarning} />}
             <ServiceWorkerRegistrar />
             <ReleaseNotesModal isOpen={isReleaseNotesModalOpen} onClose={() => setIsReleaseNotesModalOpen(false)} releaseNotes={RELEASE_NOTES} />
             {showCookieBanner && <CookieBanner 

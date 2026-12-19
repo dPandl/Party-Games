@@ -36,19 +36,7 @@ const ImpressumModal: React.FC<ImpressumModalProps> = ({ isOpen, onClose }) => {
             
             <h3 className="text-xl font-bold text-teal-300 pt-2">Kontakt</h3>
             <p>E-Mail: pascalpander@by-dp.de</p>
-
-            <h3 className="text-xl font-bold text-teal-300 pt-2">Haftungsausschluss</h3>
-            <p className="font-semibold text-gray-200">Haftung für Inhalte</p>
-            <p>Als Diensteanbieter bin ich für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Ich bin jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt.</p>
-
-            <p className="font-semibold text-gray-200 mt-2">Haftung für Links</p>
-            <p>Mein Angebot enthält Links zu externen Websites Dritter (insbesondere zu einem Google Site für den Austausch von Spielinhalten), auf deren Inhalte ich keinen Einfluss habe. Deshalb kann ich für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße überprüft. Rechtswidrige Inhalte waren zum Zeitpunkt der Verlinkung nicht erkennbar. Eine permanente inhaltliche Kontrolle der verlinkten Seiten ist jedoch ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht zumutbar. Bei Bekanntwerden von Rechtsverletzungen werde ich derartige Links umgehend entfernen.</p>
-
-            <p className="font-semibold text-gray-200 mt-2">Urheberrecht</p>
-            <p>Die von mir erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.</p>
-            
-            <p className="mt-4 text-sm text-gray-500">Dieses Impressum wurde mit Hilfe von Vorlagen erstellt und an den privaten, nicht-kommerziellen Charakter dieser Web-Anwendung angepasst.</p>
-        </div>
+            </div>
 
         <div className="mt-6 flex-shrink-0">
           <button onClick={onClose} className="w-full bg-teal-600 text-white font-bold py-3 rounded-lg text-lg hover:bg-teal-500 transition-colors">

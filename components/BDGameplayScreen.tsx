@@ -138,25 +138,29 @@ interface ButtonModuleComponentProps {
 }
 const ButtonModuleComponent: React.FC<ButtonModuleComponentProps> = ({ module, onSolve, onStrike, timeLeft, batteries }) => {
     const [isHeld, setIsHeld] = useState(false);
+    const [stripeColor, setStripeColor] = useState<'blue' | 'white' | 'yellow' | 'red' | null>(null);
     
     const handlePress = () => {
         if (module.solved) return;
         const { color, text } = module;
-        
-        if (color === 'blue' && text === 'HALT') { setIsHeld(true); return; }
-        if (batteries > 1 && text === 'SPRENG') { onSolve(); return; }
-        if (color === 'white') { setIsHeld(true); return; }
-        if (batteries > 2 && text === 'LOS') { setIsHeld(true); return; }
-        if (color === 'yellow') { setIsHeld(true); return; }
-        if (color === 'red' && text === 'HALT') { onSolve(); return; }
-        
+
+        // Check for immediate PRESS actions based on the manual
+        if ((batteries > 1 && text === 'SPRENG') || (color === 'red' && text === 'HALT')) {
+            onSolve();
+            return;
+        }
+
+        // All other cases require holding the button
+        const stripeColors: ('blue' | 'white' | 'yellow' | 'red')[] = ['blue', 'white', 'yellow', 'red'];
+        const randomStripeColor = stripeColors[Math.floor(Math.random() * stripeColors.length)];
+        setStripeColor(randomStripeColor);
         setIsHeld(true);
     };
 
     const handleRelease = () => {
-        if (!isHeld || module.solved) return;
-        setIsHeld(false);
-        const releaseDigit = module.color === 'blue' ? 4 : module.color === 'yellow' ? 5 : 1;
+        if (!isHeld || module.solved || !stripeColor) return;
+        
+        const releaseDigit = stripeColor === 'blue' ? 4 : stripeColor === 'yellow' ? 5 : 1; // white and red (other) release on 1
         const secondsString = (timeLeft % 60).toString();
         
         if (secondsString.includes(releaseDigit.toString())) {
@@ -164,9 +168,23 @@ const ButtonModuleComponent: React.FC<ButtonModuleComponentProps> = ({ module, o
         } else {
             onStrike();
         }
+        setIsHeld(false);
+        // Let the stripe animate out before removing it
+        setTimeout(() => setStripeColor(null), 300);
     };
 
-    return <div className="flex justify-center items-center p-4">
+    const getStripeBgColor = () => {
+        if (!isHeld || !stripeColor) return 'bg-transparent';
+        switch (stripeColor) {
+            case 'blue': return 'bg-blue-500';
+            case 'white': return 'bg-white';
+            case 'yellow': return 'bg-yellow-400';
+            case 'red': return 'bg-red-500'; // Represents "other color"
+            default: return 'bg-transparent';
+        }
+    }
+
+    return <div className="flex justify-center items-center p-4 space-x-4">
         <button
             onMouseDown={handlePress}
             onMouseUp={handleRelease}
@@ -181,8 +199,14 @@ const ButtonModuleComponent: React.FC<ButtonModuleComponentProps> = ({ module, o
                 ${module.color === 'white' ? 'bg-white text-black' : ''}
                 ${module.solved ? 'bg-gray-700 opacity-50' : ''}`}
         >{module.text}</button>
+        <div className="w-4 h-24 rounded-md overflow-hidden bg-gray-700">
+             <div className={`w-full h-full transition-transform duration-300 ease-in-out ${isHeld ? 'translate-y-0' : '-translate-y-full'} ${getStripeBgColor()}`}
+                  style={{ boxShadow: isHeld && stripeColor ? `0 0 12px ${stripeColor}` : 'none' }}
+             />
+        </div>
     </div>;
 }
+
 
 const KeypadModuleComponent: React.FC<{ module: KeypadModule; onSolve: () => void; onStrike: () => void; }> = ({ module, onSolve, onStrike }) => {
     const [pressed, setPressed] = useState<string[]>([]);

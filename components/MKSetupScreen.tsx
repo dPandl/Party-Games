@@ -106,7 +106,7 @@ const MKSetupScreen: React.FC<MKSetupScreenProps> = ({ onStartGame, onExit, init
   useEffect(() => {
     if (consentGiven) {
         try {
-            const stored = localStorage.getItem('moralischerKompassCustomSets');
+            const stored = localStorage.getItem('partygames_moralischerKompassCustomSets');
             if (stored) setCustomDilemmaSets(JSON.parse(stored));
         } catch (error) {
             console.error("Failed to parse custom dilemma sets from localStorage", error);
@@ -206,7 +206,7 @@ const MKSetupScreen: React.FC<MKSetupScreenProps> = ({ onStartGame, onExit, init
     setCustomDilemmaSets(newCustomSets);
     if (consentGiven) {
         try {
-            localStorage.setItem('moralischerKompassCustomSets', JSON.stringify(newCustomSets));
+            localStorage.setItem('partygames_moralischerKompassCustomSets', JSON.stringify(newCustomSets));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -231,7 +231,7 @@ const MKSetupScreen: React.FC<MKSetupScreenProps> = ({ onStartGame, onExit, init
     setCustomDilemmaSets(newCustomSets);
     if (consentGiven) {
         try {
-            localStorage.setItem('moralischerKompassCustomSets', JSON.stringify(newCustomSets));
+            localStorage.setItem('partygames_moralischerKompassCustomSets', JSON.stringify(newCustomSets));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -288,7 +288,7 @@ const MKSetupScreen: React.FC<MKSetupScreenProps> = ({ onStartGame, onExit, init
                         setCustomDilemmaSets(newSets);
                         if (consentGiven) {
                             try {
-                                localStorage.setItem('moralischerKompassCustomSets', JSON.stringify(newSets));
+                                localStorage.setItem('partygames_moralischerKompassCustomSets', JSON.stringify(newSets));
                             } catch (err) {
                                 console.error(err);
                                 addNotification(storageErrorMsg, 'error');
@@ -300,7 +300,7 @@ const MKSetupScreen: React.FC<MKSetupScreenProps> = ({ onStartGame, onExit, init
                     setCustomDilemmaSets(newSets);
                      if (consentGiven) {
                         try {
-                            localStorage.setItem('moralischerKompassCustomSets', JSON.stringify(newSets));
+                            localStorage.setItem('partygames_moralischerKompassCustomSets', JSON.stringify(newSets));
                         } catch (err) {
                             console.error(err);
                             addNotification(storageErrorMsg, 'error');

@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { CustomTruthOrDareSet } from '../types';
+import { useNotification } from './Notification';
 
 interface FlaschendrehenSpinScreenProps {
   players: string[];
@@ -45,8 +46,14 @@ const FlaschendrehenSpinScreen: React.FC<FlaschendrehenSpinScreenProps> = ({ pla
   const [taskType, setTaskType] = useState<'Wahrheit' | 'Pflicht' | null>(null);
   const [task, setTask] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [usedTruths, setUsedTruths] = useState<string[]>([]);
+  const [usedDares, setUsedDares] = useState<string[]>([]);
+  const { addNotification } = useNotification();
   
   const bottleRef = useRef<HTMLDivElement>(null);
+
+  const allTruths = useMemo(() => taskData.flatMap(set => set.wahrheit), [taskData]);
+  const allDares = useMemo(() => taskData.flatMap(set => set.pflicht), [taskData]);
 
   useEffect(() => {
     const bottle = bottleRef.current;
@@ -82,22 +89,33 @@ const FlaschendrehenSpinScreen: React.FC<FlaschendrehenSpinScreenProps> = ({ pla
 
   const handleSelectTaskType = (type: 'Wahrheit' | 'Pflicht') => {
     setTaskType(type);
-    
+
     if (taskData.length === 0) {
         setTask("Keine Aufgaben gefunden. Denkt euch selbst etwas aus!");
         return;
     }
 
-    const randomCategory = taskData[Math.floor(Math.random() * taskData.length)];
-    const taskTypeKey = type === 'Wahrheit' ? 'wahrheit' : 'pflicht';
-    const tasks = randomCategory?.[taskTypeKey] ?? [];
+    const isTruth = type === 'Wahrheit';
+    const allTasks = isTruth ? allTruths : allDares;
+    const usedTasks = isTruth ? usedTruths : usedDares;
+    const setUsedTasks = isTruth ? setUsedTruths : setUsedDares;
 
-    let fetchedTask = `Hoppla, in der Kategorie "${randomCategory.name}" gibt es keine ${type}-Aufgaben. Wähle die andere Option oder denkt euch selbst etwas aus!`;
-    if (tasks.length > 0) {
-      fetchedTask = tasks[Math.floor(Math.random() * tasks.length)];
+    if (allTasks.length === 0) {
+        setTask(`Hoppla, in den gewählten Kategorien gibt es keine ${type}-Aufgaben. Wähle die andere Option oder denkt euch selbst etwas aus!`);
+        return;
     }
-    
+
+    let availableTasks = allTasks.filter(t => !usedTasks.includes(t));
+
+    if (availableTasks.length === 0) {
+        addNotification(`Alle ${type}-Aufgaben wurden gestellt. Sie werden jetzt wiederholt.`, 'info');
+        setUsedTasks([]);
+        availableTasks = allTasks;
+    }
+
+    const fetchedTask = availableTasks[Math.floor(Math.random() * availableTasks.length)];
     setTask(fetchedTask);
+    setUsedTasks(prev => [...prev, fetchedTask]);
   };
   
   const handleNextRound = () => {

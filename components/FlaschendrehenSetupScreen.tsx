@@ -106,7 +106,7 @@ const FlaschendrehenSetupScreen: React.FC<FlaschendrehenSetupScreenProps> = ({ o
   useEffect(() => {
     if (consentGiven) {
         try {
-          const stored = localStorage.getItem('flaschendrehenCustomTaskSets');
+          const stored = localStorage.getItem('partygames_flaschendrehenCustomTaskSets');
           if (stored) setCustomTaskSets(JSON.parse(stored));
         } catch (error) {
           console.error("Failed to parse custom task sets from localStorage", error);
@@ -199,7 +199,7 @@ const FlaschendrehenSetupScreen: React.FC<FlaschendrehenSetupScreenProps> = ({ o
     setCustomTaskSets(newCustomSets);
     if (consentGiven) {
         try {
-            localStorage.setItem('flaschendrehenCustomTaskSets', JSON.stringify(newCustomSets));
+            localStorage.setItem('partygames_flaschendrehenCustomTaskSets', JSON.stringify(newCustomSets));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -219,7 +219,7 @@ const FlaschendrehenSetupScreen: React.FC<FlaschendrehenSetupScreenProps> = ({ o
     setCustomTaskSets(newCustomSets);
     if (consentGiven) {
         try {
-            localStorage.setItem('flaschendrehenCustomTaskSets', JSON.stringify(newCustomSets));
+            localStorage.setItem('partygames_flaschendrehenCustomTaskSets', JSON.stringify(newCustomSets));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -275,7 +275,7 @@ const FlaschendrehenSetupScreen: React.FC<FlaschendrehenSetupScreenProps> = ({ o
                         setCustomTaskSets(newSets);
                         if (consentGiven) {
                             try {
-                                localStorage.setItem('flaschendrehenCustomTaskSets', JSON.stringify(newSets));
+                                localStorage.setItem('partygames_flaschendrehenCustomTaskSets', JSON.stringify(newSets));
                             } catch(err) {
                                 console.error(err);
                                 addNotification(storageErrorMsg, 'error');
@@ -287,7 +287,7 @@ const FlaschendrehenSetupScreen: React.FC<FlaschendrehenSetupScreenProps> = ({ o
                     setCustomTaskSets(newSets);
                     if (consentGiven) {
                         try {
-                            localStorage.setItem('flaschendrehenCustomTaskSets', JSON.stringify(newSets));
+                            localStorage.setItem('partygames_flaschendrehenCustomTaskSets', JSON.stringify(newSets));
                         } catch(err) {
                             console.error(err);
                             addNotification(storageErrorMsg, 'error');

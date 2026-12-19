@@ -46,15 +46,15 @@ export const getMaxImpostors = (playerCount: number): number => {
 export const DEFAULT_DISCUSSION_TIME_SECONDS = 120; // 2 Minuten
 
 export const ALL_GAME_SET_STORAGE_KEYS = [
-  'impostorCustomThemes',
-  'agentenCustomLocationSets',
-  'flaschendrehenCustomTaskSets',
-  'moralischerKompassCustomSets',
-  'krimiKlubCustomSets',
-  'wortakrobatenCustomSets',
+  'partygames_impostorCustomThemes',
+  'partygames_agentenCustomLocationSets',
+  'partygames_flaschendrehenCustomTaskSets',
+  'partygames_moralischerKompassCustomSets',
+  'partygames_krimiKlubCustomSets',
+  'partygames_wortakrobatenCustomSets',
 ];
 
 export const ALL_SETTINGS_STORAGE_KEYS = [
-    'highContrastEnabled',
-    'show18PlusContent',
+    'partygames_highContrastEnabled',
+    'partygames_show18PlusContent',
 ];

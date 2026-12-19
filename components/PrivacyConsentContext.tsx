@@ -2,7 +2,7 @@ import React, { createContext, useState, useCallback, useContext, ReactNode } fr
 import { ALL_GAME_SET_STORAGE_KEYS, ALL_SETTINGS_STORAGE_KEYS } from '../constants';
 import { useNotification } from './Notification';
 
-const ALL_LOCAL_STORAGE_KEYS = ['cookiesAccepted', 'lastSeenVersion', ...ALL_GAME_SET_STORAGE_KEYS, ...ALL_SETTINGS_STORAGE_KEYS];
+const ALL_LOCAL_STORAGE_KEYS = ['partygames_cookiesAccepted', 'partygames_lastSeenVersion', ...ALL_GAME_SET_STORAGE_KEYS, ...ALL_SETTINGS_STORAGE_KEYS];
 
 interface PrivacyConsentContextType {
   consentGiven: boolean;
@@ -24,7 +24,7 @@ export const PrivacyConsentProvider: React.FC<{ children: ReactNode }> = ({ chil
   const { addNotification } = useNotification();
   const [consentGiven, setConsentGiven] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('cookiesAccepted') === 'true';
+      return localStorage.getItem('partygames_cookiesAccepted') === 'true';
     } catch {
       return false;
     }
@@ -32,7 +32,7 @@ export const PrivacyConsentProvider: React.FC<{ children: ReactNode }> = ({ chil
 
   const acceptConsent = useCallback(() => {
     try {
-      localStorage.setItem('cookiesAccepted', 'true');
+      localStorage.setItem('partygames_cookiesAccepted', 'true');
       setConsentGiven(true);
     } catch (e) {
         console.error("Could not set item in localStorage", e);

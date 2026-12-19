@@ -7,6 +7,23 @@ export interface ReleaseNote {
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
+    {
+    version: "1.0.2",
+    optionalTitle: "Konflikt-Update",
+    whatsNew: [],
+    bugFixes: [],
+    adjustments: [
+        "LocalStorage-Einträge wurden umbenannt, um Konflikte mit anderen Seiten von by-dp.de zu vermeiden.",
+        "Hinweis: Alte, im LocalStorage gespeicherte Kartensets funktionieren durch diese Änderung leider nicht mehr."
+    ]
+  },
+    {
+    version: "1.0.1",
+    optionalTitle: "",
+    whatsNew: ["Für Safari-Nutzer wird eine Warnung angezeigt, dass die App auf nicht gut funktionieren wird."],
+    bugFixes: ["In Flaschendrehen sollten sich nun keine Fragen mehr wiederholen."],
+    adjustments: []
+  },
   {
     version: "1.0.0",
     optionalTitle: "Erster Release",

@@ -110,7 +110,7 @@ const WASetupScreen: React.FC<WASetupScreenProps> = ({ onStartGame, onExit, init
   useEffect(() => {
     if (consentGiven) {
         try {
-          const stored = localStorage.getItem('wortakrobatenCustomSets');
+          const stored = localStorage.getItem('partygames_wortakrobatenCustomSets');
           if (stored) setCustomWASets(JSON.parse(stored));
         } catch (e) { console.error(e); }
     } else {
@@ -246,7 +246,7 @@ const WASetupScreen: React.FC<WASetupScreenProps> = ({ onStartGame, onExit, init
     }
     setCustomWASets(newCustomSets);
     if (consentGiven) {
-        localStorage.setItem('wortakrobatenCustomSets', JSON.stringify(newCustomSets));
+        localStorage.setItem('partygames_wortakrobatenCustomSets', JSON.stringify(newCustomSets));
     }
     setIsModalOpen(false);
     setEditingSet(null);
@@ -257,7 +257,7 @@ const WASetupScreen: React.FC<WASetupScreenProps> = ({ onStartGame, onExit, init
     const newCustomSets = customWASets.filter(s => s.name !== setToDelete);
     setCustomWASets(newCustomSets);
     if (consentGiven) {
-        localStorage.setItem('wortakrobatenCustomSets', JSON.stringify(newCustomSets));
+        localStorage.setItem('partygames_wortakrobatenCustomSets', JSON.stringify(newCustomSets));
     }
     setSelectedSets(current => current.filter(s => s !== setToDelete));
     setSetToDelete(null);
@@ -308,14 +308,14 @@ const WASetupScreen: React.FC<WASetupScreenProps> = ({ onStartGame, onExit, init
                         newSets[existingIndex] = set;
                         setCustomWASets(newSets);
                         if (consentGiven) {
-                            localStorage.setItem('wortakrobatenCustomSets', JSON.stringify(newSets));
+                            localStorage.setItem('partygames_wortakrobatenCustomSets', JSON.stringify(newSets));
                         }
                     }
                 } else {
                     const newSets = [...customWASets, set];
                     setCustomWASets(newSets);
                     if (consentGiven) {
-                        localStorage.setItem('wortakrobatenCustomSets', JSON.stringify(newSets));
+                        localStorage.setItem('partygames_wortakrobatenCustomSets', JSON.stringify(newSets));
                     }
                 }
             } catch (error) {

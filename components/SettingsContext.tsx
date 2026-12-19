@@ -29,7 +29,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [isHighContrast, setIsHighContrast] = useState<boolean>(() => {
     if (consentGiven) {
         try {
-            return localStorage.getItem('highContrastEnabled') === 'true';
+            return localStorage.getItem('partygames_highContrastEnabled') === 'true';
         } catch {
             return false;
         }
@@ -40,7 +40,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [show18PlusContent, setShow18PlusContent] = useState<boolean>(() => {
     if (consentGiven) {
         try {
-            return localStorage.getItem('show18PlusContent') === 'true';
+            return localStorage.getItem('partygames_show18PlusContent') === 'true';
         } catch {
             return false;
         }
@@ -53,7 +53,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   useEffect(() => {
     if (consentGiven) {
         try {
-            localStorage.setItem('highContrastEnabled', String(isHighContrast));
+            localStorage.setItem('partygames_highContrastEnabled', String(isHighContrast));
         } catch (e) {
             console.error("Could not save high contrast preference.", e);
             addNotification(storageErrorMsg, 'error');
@@ -64,7 +64,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   useEffect(() => {
     if (consentGiven) {
         try {
-            localStorage.setItem('show18PlusContent', String(show18PlusContent));
+            localStorage.setItem('partygames_show18PlusContent', String(show18PlusContent));
         } catch (e) {
             console.error("Could not save 18+ content preference.", e);
             addNotification(storageErrorMsg, 'error');

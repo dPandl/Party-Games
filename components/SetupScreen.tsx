@@ -113,7 +113,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame, onExit, initialS
   useEffect(() => {
     if (consentGiven) {
         try {
-            const stored = localStorage.getItem('impostorCustomThemes');
+            const stored = localStorage.getItem('partygames_impostorCustomThemes');
             if (stored) {
                 setCustomThemes(JSON.parse(stored));
             }
@@ -238,7 +238,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame, onExit, initialS
     setCustomThemes(newCustomThemes);
     if (consentGiven) {
         try {
-            localStorage.setItem('impostorCustomThemes', JSON.stringify(newCustomThemes));
+            localStorage.setItem('partygames_impostorCustomThemes', JSON.stringify(newCustomThemes));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -262,7 +262,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame, onExit, initialS
     setCustomThemes(newCustomThemes);
     if (consentGiven) {
         try {
-            localStorage.setItem('impostorCustomThemes', JSON.stringify(newCustomThemes));
+            localStorage.setItem('partygames_impostorCustomThemes', JSON.stringify(newCustomThemes));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -318,7 +318,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame, onExit, initialS
                     setCustomThemes(newCustomThemes);
                     if (consentGiven) {
                        try {
-                           localStorage.setItem('impostorCustomThemes', JSON.stringify(newCustomThemes));
+                           localStorage.setItem('partygames_impostorCustomThemes', JSON.stringify(newCustomThemes));
                        } catch (err) {
                            console.error(err);
                            addNotification(storageErrorMsg, 'error');
@@ -330,7 +330,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStartGame, onExit, initialS
                 setCustomThemes(newCustomThemes);
                 if (consentGiven) {
                     try {
-                        localStorage.setItem('impostorCustomThemes', JSON.stringify(newCustomThemes));
+                        localStorage.setItem('partygames_impostorCustomThemes', JSON.stringify(newCustomThemes));
                     } catch (err) {
                         console.error(err);
                         addNotification(storageErrorMsg, 'error');

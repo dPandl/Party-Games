@@ -67,7 +67,7 @@ const KKSetupScreen: React.FC<KKSetupScreenProps> = ({ onStartGame, onExit, init
   useEffect(() => {
     if (consentGiven) {
         try {
-            const stored = localStorage.getItem('krimiKlubCustomSets');
+            const stored = localStorage.getItem('partygames_krimiKlubCustomSets');
             if (stored) setCustomStorySets(JSON.parse(stored));
         } catch (error) {
             console.error("Failed to parse custom story sets from localStorage", error);
@@ -123,7 +123,7 @@ const KKSetupScreen: React.FC<KKSetupScreenProps> = ({ onStartGame, onExit, init
     }
     setCustomStorySets(newCustomSets);
     if (consentGiven) {
-        localStorage.setItem('krimiKlubCustomSets', JSON.stringify(newCustomSets));
+        localStorage.setItem('partygames_krimiKlubCustomSets', JSON.stringify(newCustomSets));
     }
     setIsModalOpen(false);
     setEditingSet(null);
@@ -134,7 +134,7 @@ const KKSetupScreen: React.FC<KKSetupScreenProps> = ({ onStartGame, onExit, init
     const newCustomSets = customStorySets.filter(s => s.name !== setToDelete);
     setCustomStorySets(newCustomSets);
     if (consentGiven) {
-        localStorage.setItem('krimiKlubCustomSets', JSON.stringify(newCustomSets));
+        localStorage.setItem('partygames_krimiKlubCustomSets', JSON.stringify(newCustomSets));
     }
     setSelectedSets(current => current.filter(s => s !== setToDelete));
     setSetToDelete(null);
@@ -185,14 +185,14 @@ const KKSetupScreen: React.FC<KKSetupScreenProps> = ({ onStartGame, onExit, init
                         newSets[existingIndex] = set;
                         setCustomStorySets(newSets);
                         if (consentGiven) {
-                            localStorage.setItem('krimiKlubCustomSets', JSON.stringify(newSets));
+                            localStorage.setItem('partygames_krimiKlubCustomSets', JSON.stringify(newSets));
                         }
                     }
                 } else {
                     const newSets = [...customStorySets, set];
                     setCustomStorySets(newSets);
                     if (consentGiven) {
-                        localStorage.setItem('krimiKlubCustomSets', JSON.stringify(newSets));
+                        localStorage.setItem('partygames_krimiKlubCustomSets', JSON.stringify(newSets));
                     }
                 }
             } catch (error) {

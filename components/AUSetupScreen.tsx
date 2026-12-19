@@ -101,7 +101,7 @@ const AUSetupScreen: React.FC<AUSetupScreenProps> = ({ onStartGame, onExit, init
   useEffect(() => {
     if (consentGiven) {
         try {
-            const stored = localStorage.getItem('agentenCustomLocationSets');
+            const stored = localStorage.getItem('partygames_agentenCustomLocationSets');
             if (stored) setCustomLocationSets(JSON.parse(stored));
         } catch (error) {
             console.error("Failed to parse custom location sets from localStorage", error);
@@ -189,7 +189,7 @@ const AUSetupScreen: React.FC<AUSetupScreenProps> = ({ onStartGame, onExit, init
     setCustomLocationSets(newCustomSets);
     if (consentGiven) {
         try {
-            localStorage.setItem('agentenCustomLocationSets', JSON.stringify(newCustomSets));
+            localStorage.setItem('partygames_agentenCustomLocationSets', JSON.stringify(newCustomSets));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -213,7 +213,7 @@ const AUSetupScreen: React.FC<AUSetupScreenProps> = ({ onStartGame, onExit, init
     setCustomLocationSets(newCustomSets);
     if (consentGiven) {
         try {
-            localStorage.setItem('agentenCustomLocationSets', JSON.stringify(newCustomSets));
+            localStorage.setItem('partygames_agentenCustomLocationSets', JSON.stringify(newCustomSets));
         } catch (e) {
             console.error(e);
             addNotification(storageErrorMsg, 'error');
@@ -269,7 +269,7 @@ const AUSetupScreen: React.FC<AUSetupScreenProps> = ({ onStartGame, onExit, init
                     setCustomLocationSets(newCustomSets);
                     if (consentGiven) {
                         try {
-                           localStorage.setItem('agentenCustomLocationSets', JSON.stringify(newCustomSets));
+                           localStorage.setItem('partygames_agentenCustomLocationSets', JSON.stringify(newCustomSets));
                         } catch(err) {
                            console.error(err);
                            addNotification(storageErrorMsg, 'error');
@@ -281,7 +281,7 @@ const AUSetupScreen: React.FC<AUSetupScreenProps> = ({ onStartGame, onExit, init
                 setCustomLocationSets(newCustomSets);
                 if (consentGiven) {
                     try {
-                        localStorage.setItem('agentenCustomLocationSets', JSON.stringify(newCustomSets));
+                        localStorage.setItem('partygames_agentenCustomLocationSets', JSON.stringify(newCustomSets));
                     } catch(err) {
                        console.error(err);
                        addNotification(storageErrorMsg, 'error');
