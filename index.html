@@ -12,7 +12,8 @@
     <!-- Verwendet das aktualisierte Tag für die mobile Web-App-Fähigkeit -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Play (Version 3.4.17, MIT-Lizenz: vendor/tailwindcss-LICENSE.txt) lokal eingebunden, damit die App offline vollständig aussieht -->
+    <script src="/Party-Games/vendor/tailwindcss-3.4.17.js"></script>
     <style>
       @font-face {
         font-family: 'Nunito';
@@ -30,6 +31,20 @@
       body {
         font-family: 'Nunito', sans-serif;
         overscroll-behavior: none;
+      }
+      /* Nichts auf der Seite soll sich markieren lassen (auch nicht beim Ziehen der Karten) */
+      body, body * {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      input, textarea, [contenteditable], [contenteditable] * {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      /* Kein Ghost-Image beim Ziehen von Links und Bildern */
+      a, img {
+        -webkit-user-drag: none;
+        user-drag: none;
       }
       .tap-highlight-transparent {
         -webkit-tap-highlight-color: transparent;
@@ -271,7 +286,6 @@
       }
     </style>
 
-<link rel="stylesheet" href="/index.css">
   <script type="importmap">
 {
   "imports": {
@@ -288,6 +302,6 @@
   <script type="module" crossorigin src="/Party-Games/assets/index.js"></script>
 </head>
   <body class="bg-gray-900 text-white antialiased">
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>
