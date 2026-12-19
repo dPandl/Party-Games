@@ -159,6 +159,13 @@ const ButtonModuleComponent: React.FC<ButtonModuleComponentProps> = ({ module, o
         setIsHeld(true);
     };
 
+    // Eingabe abgebrochen (z. B. System-Geste, Scrollen): Halten verwerfen, ohne Strike
+    const handleCancel = () => {
+        if (!isHeld) return;
+        setIsHeld(false);
+        setTimeout(() => setStripeColor(null), 300);
+    };
+
     const handleRelease = () => {
         if (!isHeld || module.solved || !stripeColor) return;
         
@@ -188,11 +195,17 @@ const ButtonModuleComponent: React.FC<ButtonModuleComponentProps> = ({ module, o
 
     return <div className="flex justify-center items-center p-4 space-x-4">
         <button
-            onMouseDown={handlePress}
-            onMouseUp={handleRelease}
-            onTouchStart={handlePress}
-            onTouchEnd={handleRelease}
+            onPointerDown={e => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                // Zeiger an den Knopf binden: Loslassen außerhalb des Knopfs wird trotzdem hier gemeldet
+                try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignorieren */ }
+                handlePress();
+            }}
+            onPointerUp={handleRelease}
+            onPointerCancel={handleCancel}
+            onContextMenu={e => e.preventDefault()}
             disabled={module.solved}
+            style={{ touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
             className={`w-24 h-24 rounded-full font-black text-xl transition-all duration-200 transform
                 ${isHeld ? 'scale-90' : 'scale-100'}
                 ${module.color === 'red' ? 'bg-red-500 text-white' : ''}
