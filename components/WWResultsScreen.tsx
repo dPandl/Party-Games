@@ -13,6 +13,7 @@ const getWinnerText = (winner: string) => {
         case 'Werwölfe': return 'Die Werwölfe gewinnen!';
         case 'Dorfbewohner': return 'Die Dorfbewohner gewinnen!';
         case 'Liebende': return 'Das Liebespaar gewinnt!';
+        case 'Niemand': return 'Niemand hat überlebt!';
         default: return 'Spiel beendet!';
     }
 }
@@ -22,6 +23,7 @@ const getWinnerColor = (winner: string) => {
         case 'Werwölfe': return 'text-red-400';
         case 'Dorfbewohner': return 'text-blue-400';
         case 'Liebende': return 'text-pink-400';
+        case 'Niemand': return 'text-gray-400';
         default: return 'text-white';
     }
 }

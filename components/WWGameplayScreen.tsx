@@ -151,7 +151,9 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
         const aliveVillagers = alivePlayers.filter(p => p.role !== 'Werwolf');
         const aliveLovers = alivePlayers.filter(p => p.isLover);
 
-        if (alivePlayers.length > 0) {
+        if (alivePlayers.length === 0) {
+            onEndGame("Niemand");
+        } else {
             if (aliveWerewolves.length === 0) {
                 // Check for lovers win condition first
                 if (aliveLovers.length === 2 && alivePlayers.length === 2) {

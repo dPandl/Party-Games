@@ -14,6 +14,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
         "Werwölfe: Stirbt der Jäger, darf er jetzt einen Spieler seiner Wahl mit in den Tod nehmen."
     ],
     bugFixes: [
+        "Werwölfe: Sind am Ende alle Spieler tot, endet das Spiel jetzt mit \"Niemand hat überlebt!\" statt gar nicht.",
         "Werwölfe: Das Opfer der Werwölfe stirbt jetzt auch dann, wenn es keine Hexe (mehr) gibt oder ihre Tränke aufgebraucht sind.",
         "Bombenkommando: Die Drähte richten sich jetzt richtig nach der letzten Ziffer der Seriennummer.",
         "Bombenkommando: Auf Touchgeräten gibt ein falscher Tipp auf den Knopf nur noch einen Fehler statt zwei.",
