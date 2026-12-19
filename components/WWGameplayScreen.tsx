@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { WWPlayer } from '../types';
 import { useNotification } from './Notification';
 
@@ -10,6 +10,7 @@ enum NightPhase {
     WITCH,
     DAY_TRANSITION,
     DAY_VOTING,
+    HUNTER, // Wird nie in der Nachtreihenfolge geführt, sondern nach einem Tod des Jägers eingeschoben
 }
 
 interface WWGameplayScreenProps {
@@ -48,6 +49,10 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
     const [showWitchSelfHeal, setShowWitchSelfHeal] = useState(false);
     const [lynchTargetId, setLynchTargetId] = useState<number | null>(null);
 
+    // Jäger: Warteschlange der gestorbenen Jäger, die noch schießen müssen, und die Phase, in die danach zurückgekehrt wird
+    const [hunterQueue, setHunterQueue] = useState<WWPlayer[]>([]);
+    const [hunterReturnPhase, setHunterReturnPhase] = useState<NightPhase>(NightPhase.DAY_TRANSITION);
+
     const nightPhaseOrder = useMemo(() => {
         const alivePlayers = players.filter(p => p.isAlive);
         const aliveRoles = new Set(alivePlayers.map(p => p.role));
@@ -67,24 +72,80 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
         return order;
     }, [isInitialNight, players, witchPotions.heal, witchPotions.poison]);
 
-    const advancePhase = useCallback(() => {
-        const currentIndex = nightPhaseOrder.indexOf(phase);
-        const nextPhase = nightPhaseOrder[(currentIndex + 1) % nightPhaseOrder.length];
-        
+    const resetNightState = () => {
+        setSelectedPlayerIds([]);
+        setHealTargetId(null);
+        setPoisonTargetId(null);
+        setWitchAction('none');
+        setWolfVictimId(null);
+    };
+
+    // Berechnet, wer stirbt: die gewählten Spieler plus der jeweilige Liebespartner (nur Lebende).
+    const computeDeaths = (base: WWPlayer[], ids: number[]) => {
+        const deadSet = new Set(ids);
+        ids.forEach(id => {
+            const p = base.find(x => x.id === id);
+            if (p?.isLover) base.filter(x => x.isLover).forEach(x => deadSet.add(x.id));
+        });
+        const dead = base.filter(p => deadSet.has(p.id) && p.isAlive);
+        const next = base.map(p => deadSet.has(p.id) ? { ...p, isAlive: false } : p);
+        return { next, dead };
+    };
+
+    // Nach jedem Tod: Ist ein Jäger gestorben und lebt noch jemand, darf er zuerst schießen (die Siegprüfung wartet).
+    const continueAfterDeaths = (next: WWPlayer[], dead: WWPlayer[], returnPhase: NightPhase) => {
+        const hunters = dead.filter(p => p.role === 'Jäger');
+        setSelectedPlayerIds([]);
+        if (hunters.length > 0 && next.some(p => p.isAlive)) {
+            setHunterQueue(hunters);
+            setHunterReturnPhase(returnPhase);
+            setPhase(NightPhase.HUNTER);
+        } else {
+            setPhase(returnPhase);
+        }
+    };
+
+    // Beendet die Nacht: Wolfsopfer stirbt, außer die Hexe heilt es; Gift wirkt zusätzlich.
+    const resolveNight = (healId: number | null, poisonId: number | null, victimId: number | null = wolfVictimId) => {
+        if (healId !== null || poisonId !== null) {
+            setWitchPotions(prev => ({ heal: prev.heal && healId === null, poison: prev.poison && poisonId === null }));
+        }
+        const ids: number[] = [];
+        if (victimId !== null && healId !== victimId) ids.push(victimId);
+        if (poisonId !== null && !ids.includes(poisonId)) ids.push(poisonId);
+
+        const { next, dead } = computeDeaths(players, ids);
+        setPlayers(next);
+        setAnnouncement(dead.map(p => `${p.name} (${p.role})`));
+        resetNightState();
+        continueAfterDeaths(next, dead, NightPhase.DAY_TRANSITION);
+    };
+
+    // victimId: frisch gewähltes Wolfsopfer, das im selben Klick noch nicht im State steht
+    const advancePhase = (victimId: number | null = wolfVictimId) => {
+        // Nächste Phase = die erste in der aktuellen Reihenfolge mit höherem Rang. So bleibt die Nacht auch dann korrekt,
+        // wenn sich die Reihenfolge mitten in der Nacht ändert (z. B. letzter Trank verbraucht).
+        const nextPhase = nightPhaseOrder.find(p => p > phase) ?? NightPhase.START;
+
+        if (nextPhase === NightPhase.DAY_TRANSITION) {
+            const fromWitch = phase === NightPhase.WITCH;
+            resolveNight(fromWitch ? healTargetId : null, fromWitch ? poisonTargetId : null, victimId);
+            return;
+        }
+
         setSelectedPlayerIds([]);
         setHealTargetId(null);
         setPoisonTargetId(null);
         setWitchAction('none');
 
-        if (nextPhase === NightPhase.START) {
-            setIsInitialNight(false);
-            setAnnouncement([]);
-        }
-        
+        if (phase === NightPhase.START) setAnnouncement([]);
+        if (nextPhase === NightPhase.START) setIsInitialNight(false);
+
         setPhase(nextPhase);
-    }, [phase, nightPhaseOrder]);
+    };
 
     useEffect(() => {
+        if (phase === NightPhase.HUNTER) return; // Erst nach dem Schuss des Jägers wird auf Sieg geprüft
         const alivePlayers = players.filter(p => p.isAlive);
         const aliveWerewolves = alivePlayers.filter(p => p.role === 'Werwolf');
         const aliveVillagers = alivePlayers.filter(p => p.role !== 'Werwolf');
@@ -107,32 +168,47 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
                 }
             }
         }
-    }, [players, onEndGame]);
+    }, [players, phase, onEndGame]);
+
+    const lynchPlayer = (id: number) => {
+        const { next, dead } = computeDeaths(players, [id]);
+        setPlayers(next);
+        setAnnouncement(dead.map(p => `Das Dorf hat ${p.name} (${p.role}) gelyncht.`));
+        setIsInitialNight(false);
+        resetNightState();
+        continueAfterDeaths(next, dead, NightPhase.START);
+    };
 
     const handleWitchSelfHealDecision = (usePotion: boolean) => {
         if (lynchTargetId === null) return;
 
+        setShowWitchSelfHeal(false);
+        setLynchTargetId(null);
         if (usePotion) {
             setWitchPotions(prev => ({ ...prev, heal: false }));
             setAnnouncement(["Die Hexe hat sich mit ihrem letzten Heiltrank selbst gerettet!"]);
+            setIsInitialNight(false);
+            resetNightState();
+            setPhase(NightPhase.START);
         } else {
-            setPlayers(currentPlayers => {
-                 let deaths = [currentPlayers.find(p => p.id === lynchTargetId)!];
-                 if (deaths[0].isLover) {
-                    const otherLover = currentPlayers.find(p => p.isLover && p.id !== lynchTargetId);
-                    if(otherLover) deaths.push(otherLover);
-                 }
-                setAnnouncement(deaths.map(p => `Das Dorf hat ${p.name} (${p.role}) gelyncht.`));
-                const deadIds = new Set(deaths.map(p => p.id));
-                return currentPlayers.map(p => deadIds.has(p.id) ? { ...p, isAlive: false } : p);
-            });
+            lynchPlayer(lynchTargetId);
         }
-        
-        setShowWitchSelfHeal(false);
-        setLynchTargetId(null);
+    };
+
+    const handleHunterConfirm = () => {
+        if (selectedPlayerIds.length !== 1) { addNotification("Bitte wähle einen Spieler aus, den der Jäger mitnimmt."); return; }
+        const { next, dead } = computeDeaths(players, [selectedPlayerIds[0]]);
+        setPlayers(next);
+        const fromNight = hunterReturnPhase === NightPhase.DAY_TRANSITION;
+        setAnnouncement(prev => [...prev, ...dead.map(p => fromNight ? `${p.name} (${p.role})` : `${p.name} (${p.role}) wurde vom Jäger mitgenommen.`)]);
         setSelectedPlayerIds([]);
-        setIsInitialNight(false);
-        setPhase(NightPhase.START);
+        const queue = [...hunterQueue.slice(1), ...dead.filter(p => p.role === 'Jäger')];
+        if (queue.length > 0 && next.some(p => p.isAlive)) {
+            setHunterQueue(queue);
+        } else {
+            setHunterQueue([]);
+            setPhase(hunterReturnPhase);
+        }
     };
 
 
@@ -164,12 +240,13 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
                 }
                  break;
             case NightPhase.DAY_VOTING:
+            case NightPhase.HUNTER:
                 setSelectedPlayerIds([id]);
                 break;
         }
     };
     
-    const handleConfirm = useCallback(() => {
+    const handleConfirm = () => {
         switch(phase) {
             case NightPhase.AMOR:
                 if (selectedPlayerIds.length === 2) {
@@ -180,54 +257,9 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
             case NightPhase.WEREWOLVES:
                  if (selectedPlayerIds.length === 1) {
                     setWolfVictimId(selectedPlayerIds[0]);
-                    advancePhase();
+                    advancePhase(selectedPlayerIds[0]);
                 } else { addNotification("Bitte wählt ein Opfer aus."); }
                 break;
-            
-            case NightPhase.WITCH: {
-                // Use a functional update to ensure we have the latest player state
-                setPlayers(currentPlayers => {
-                    const newPotions = {...witchPotions};
-                    if (healTargetId !== null) newPotions.heal = false;
-                    if (poisonTargetId !== null) newPotions.poison = false;
-                    setWitchPotions(newPotions);
-
-                    let deaths: WWPlayer[] = [];
-                    const saved = healTargetId !== null;
-
-                    if (wolfVictimId !== null && !saved) {
-                        const victim = currentPlayers.find(p => p.id === wolfVictimId);
-                        if (victim) deaths.push(victim);
-                    }
-                    if (poisonTargetId !== null) {
-                        const victim = currentPlayers.find(p => p.id === poisonTargetId);
-                        if (victim && !deaths.some(d => d.id === victim.id)) deaths.push(victim);
-                    }
-                    
-                    let finalDeaths = [...deaths];
-                    deaths.forEach(deadPlayer => {
-                        if (deadPlayer.isLover) {
-                            const otherLover = currentPlayers.find(p => p.isLover && p.id !== deadPlayer.id);
-                            if (otherLover && !finalDeaths.some(d => d.id === otherLover.id)) {
-                                finalDeaths.push(otherLover);
-                            }
-                        }
-                    });
-
-                    if (finalDeaths.length > 0) {
-                        setAnnouncement(finalDeaths.map(p => `${p.name} (${p.role})`));
-                        const deadIds = new Set(finalDeaths.map(p => p.id));
-                        return currentPlayers.map(p => deadIds.has(p.id) ? { ...p, isAlive: false } : p);
-                    } else {
-                        setAnnouncement([]);
-                        return currentPlayers;
-                    }
-                });
-
-                setWolfVictimId(null);
-                advancePhase();
-                break;
-            }
 
             case NightPhase.DAY_VOTING:
                 if(selectedPlayerIds.length === 1) {
@@ -240,28 +272,24 @@ const WWGameplayScreen: React.FC<WWGameplayScreenProps> = ({ initialPlayers, onE
                         return; // Stop execution and wait for witch's decision
                     }
 
-                    setPlayers(currentPlayers => {
-                         let deaths = [currentPlayers.find(p => p.id === lynchedId)!];
-                         if (deaths[0].isLover) {
-                            const otherLover = currentPlayers.find(p => p.isLover && p.id !== lynchedId);
-                            if(otherLover) deaths.push(otherLover);
-                         }
-                        setAnnouncement(deaths.map(p=> `Das Dorf hat ${p.name} (${p.role}) gelyncht.`));
-                        const deadIds = new Set(deaths.map(p => p.id));
-                        return currentPlayers.map(p => deadIds.has(p.id) ? { ...p, isAlive: false } : p);
-                    });
-                    setIsInitialNight(false);
-                    setPhase(NightPhase.START);
+                    lynchPlayer(lynchedId);
                 } else { addNotification("Bitte wählt einen Spieler zur Eliminierung aus."); }
                 break;
+            case NightPhase.HUNTER:
+                handleHunterConfirm();
+                break;
             default:
-                advancePhase();
+                advancePhase(); // Hexe: Heil-/Gifttrank-Auswahl wird in advancePhase ausgewertet
         }
-    }, [phase, players, selectedPlayerIds, advancePhase, witchPotions, healTargetId, poisonTargetId, wolfVictimId, addNotification]);
+    };
     
     const getPhaseUI = () => {
         switch(phase) {
-            case NightPhase.START: return { title: "Die Nacht beginnt", instruction: "Der Spielleiter bittet alle Spieler, die Augen zu schließen.", buttonText: "Weiter" };
+            case NightPhase.START: return { title: "Die Nacht beginnt", instruction: `${announcement.length > 0 ? `${announcement.join(' ')} ` : ''}Der Spielleiter bittet alle Spieler, die Augen zu schließen.`, buttonText: "Weiter" };
+            case NightPhase.HUNTER: {
+                const hunterName = hunterQueue[0]?.name ?? '';
+                return { title: "Der Jäger schießt", instruction: `${hunterName} ist gestorben. Als Jäger darf ${hunterName} einen Spieler nach eigener Wahl mit in den Tod nehmen. Tippe den Spieler an.`, buttonText: "Schuss bestätigen" };
+            }
             case NightPhase.AMOR: return { title: "Amor erwacht", instruction: "Amor, erwache und wähle zwei Personen, die sich unsterblich verlieben sollen. Tippe die beiden Spieler an.", buttonText: "Paar bestätigen" };
             case NightPhase.WEREWOLVES: return { title: "Die Werwölfe erwachen", instruction: "Die Werwölfe erwachen und einigen sich auf ein Opfer.", buttonText: "Opfer bestätigen" };
             case NightPhase.SEER: return { title: "Die Seherin erwacht", instruction: "Seherin, erwache und deute auf eine Person, deren Identität du erfahren möchtest. Spielleiter, tippe den Spieler an, um seine Rolle zu bestätigen.", buttonText: "Weiter" };
